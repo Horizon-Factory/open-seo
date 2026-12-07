@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "dff8afb0-0605-4370-b42a-eaa154fa427b",
+  "id": "dba70580-b733-44f0-8fec-d75562571307",
   "prevId": "c72ff8c9-f504-4876-a543-7008dceee65d",
   "tables": {
     "backlink_snapshots": {
@@ -339,138 +339,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "dataforseo_spend": {
-      "name": "dataforseo_spend",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": true
-        },
-        "organization_id": {
-          "name": "organization_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "project_id": {
-          "name": "project_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "task_id": {
-          "name": "task_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "path": {
-          "name": "path",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "credit_feature": {
-          "name": "credit_feature",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "cost_usd": {
-          "name": "cost_usd",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "subject": {
-          "name": "subject",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "outcome": {
-          "name": "outcome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'ok'"
-        },
-        "occurred_at": {
-          "name": "occurred_at",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "(current_timestamp)"
-        }
-      },
-      "indexes": {
-        "dataforseo_spend_occurred_idx": {
-          "name": "dataforseo_spend_occurred_idx",
-          "columns": [
-            "occurred_at"
-          ],
-          "isUnique": false
-        },
-        "dataforseo_spend_feature_idx": {
-          "name": "dataforseo_spend_feature_idx",
-          "columns": [
-            "credit_feature"
-          ],
-          "isUnique": false
-        },
-        "dataforseo_spend_project_idx": {
-          "name": "dataforseo_spend_project_idx",
-          "columns": [
-            "project_id"
-          ],
-          "isUnique": false
-        },
-        "dataforseo_spend_task_id_idx": {
-          "name": "dataforseo_spend_task_id_idx",
-          "columns": [
-            "task_id"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "dataforseo_spend_project_id_projects_id_fk": {
-          "name": "dataforseo_spend_project_id_projects_id_fk",
-          "tableFrom": "dataforseo_spend",
-          "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -3851,6 +3719,20 @@
         },
         "analytics_opted_out": {
           "name": "analytics_opted_out",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "terms_accepted_version": {
+          "name": "terms_accepted_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "terms_accepted_at": {
+          "name": "terms_accepted_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,

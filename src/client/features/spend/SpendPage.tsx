@@ -1,18 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { AlertTriangle, RefreshCw } from "lucide-react";
+import { ArrowClockwiseIcon, WarningIcon } from "@phosphor-icons/react";
+import { Panel, PanelHead, Seg } from "@/client/components/optic";
 import { getDataforseoSpendReport } from "@/serverFunctions/spend";
 import { creditFeatureLabel } from "@/shared/billing-credit-features";
 import { Alert, AlertDescription } from "@/client/components/ui/alert";
 import { Badge } from "@/client/components/ui/badge";
 import { Button } from "@/client/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/client/components/ui/card";
 import {
   Empty,
   EmptyDescription,
@@ -35,10 +29,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/table";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@/client/components/ui/toggle-group";
 
 const WINDOWS = [7, 30, 90] as const;
 
@@ -112,28 +102,23 @@ export function SpendPage() {
               ))}
             </SelectContent>
           </Select>
-          <ToggleGroup
+          <Seg
             size="sm"
-            variant="outline"
-            value={[String(days)]}
-            onValueChange={(next) => {
-              // A press on the active item empties the group; keep one window on.
-              if (next[0]) setDays(Number(next[0]));
-            }}
-          >
-            {WINDOWS.map((window) => (
-              <ToggleGroupItem key={window} value={String(window)}>
-                {window}d
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            label="Window"
+            value={days}
+            onChange={setDays}
+            options={WINDOWS.map((window) => ({
+              value: window,
+              label: `${window}d`,
+            }))}
+          />
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={() => void reportQuery.refetch()}
             aria-label="Refresh"
           >
-            <RefreshCw
+            <ArrowClockwiseIcon
               className={`size-4 ${reportQuery.isFetching ? "animate-spin" : ""}`}
             />
           </Button>
@@ -141,46 +126,42 @@ export function SpendPage() {
       </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Card size="sm">
-          <CardHeader>
-            <CardDescription>Balance left</CardDescription>
-            <CardTitle className="text-2xl">
-              {report?.account?.balanceUsd != null
-                ? usd(report.account.balanceUsd)
-                : "—"}
-            </CardTitle>
-            <CardDescription>
-              Live from DataForSEO (free to read)
-            </CardDescription>
-          </CardHeader>
-        </Card>
-        <Card size="sm">
-          <CardHeader>
-            <CardDescription>Spent in window</CardDescription>
-            <CardTitle className="text-2xl">
-              {summary ? usd(summary.totalUsd) : "—"}
-            </CardTitle>
-            <CardDescription>Recorded here, last {days} days</CardDescription>
-          </CardHeader>
-        </Card>
-        <Card size="sm">
-          <CardHeader>
-            <CardDescription>Billed but failed</CardDescription>
-            <CardTitle
-              className={`text-2xl ${summary && summary.wastedUsd > 0 ? "text-warning" : ""}`}
-            >
-              {summary ? usd(summary.wastedUsd) : "—"}
-            </CardTitle>
-            <CardDescription>
-              Charged calls that returned nothing
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <Panel className="flex flex-col gap-1 p-5">
+          <p className="text-sm text-muted-foreground">Balance left</p>
+          <p className="text-2xl font-semibold">
+            {report?.account?.balanceUsd != null
+              ? usd(report.account.balanceUsd)
+              : "—"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Live from DataForSEO (free to read)
+          </p>
+        </Panel>
+        <Panel className="flex flex-col gap-1 p-5">
+          <p className="text-sm text-muted-foreground">Spent in window</p>
+          <p className="text-2xl font-semibold">
+            {summary ? usd(summary.totalUsd) : "—"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Recorded here, last {days} days
+          </p>
+        </Panel>
+        <Panel className="flex flex-col gap-1 p-5">
+          <p className="text-sm text-muted-foreground">Billed but failed</p>
+          <p
+            className={`text-2xl font-semibold ${summary && summary.wastedUsd > 0 ? "text-warning" : ""}`}
+          >
+            {summary ? usd(summary.wastedUsd) : "—"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Charged calls that returned nothing
+          </p>
+        </Panel>
       </div>
 
       {report?.account == null && !reportQuery.isPending ? (
         <Alert variant="warning" className="mb-6">
-          <AlertTriangle />
+          <WarningIcon />
           <AlertDescription>
             Could not read the DataForSEO account balance. History below is
             still accurate.
@@ -203,11 +184,9 @@ export function SpendPage() {
         </Empty>
       ) : summary ? (
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>By feature</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Panel>
+            <PanelHead title="By feature" />
+            <div className="px-5 pb-5">
               <Table>
                 <TableBody>
                   {summary.byFeature.map((row) => (
@@ -223,14 +202,12 @@ export function SpendPage() {
                   ))}
                 </TableBody>
               </Table>
-            </CardContent>
-          </Card>
+            </div>
+          </Panel>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>By project</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Panel>
+            <PanelHead title="By project" />
+            <div className="px-5 pb-5">
               <Table>
                 <TableBody>
                   {summary.byProject.map((row) => (
@@ -246,14 +223,12 @@ export function SpendPage() {
                   ))}
                 </TableBody>
               </Table>
-            </CardContent>
-          </Card>
+            </div>
+          </Panel>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>By day</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Panel>
+            <PanelHead title="By day" />
+            <div className="px-5 pb-5">
               <ul className="space-y-2">
                 {summary.byDay.map((row) => (
                   <li key={row.key} className="flex items-center gap-3 text-sm">
@@ -272,14 +247,12 @@ export function SpendPage() {
                   </li>
                 ))}
               </ul>
-            </CardContent>
-          </Card>
+            </div>
+          </Panel>
 
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Recent calls</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <Panel className="lg:col-span-2">
+            <PanelHead title="Recent calls" />
+            <div className="px-5 pb-5">
               <div>
                 <Table>
                   <TableHeader>
@@ -323,8 +296,8 @@ export function SpendPage() {
                   </TableBody>
                 </Table>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </Panel>
         </div>
       ) : null}
     </div>
