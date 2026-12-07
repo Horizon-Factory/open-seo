@@ -5,7 +5,15 @@ import {
   type DataforseoApiCallCost,
   type DataforseoApiResponse,
 } from "@/server/lib/dataforseo/envelope";
-import type { RecordSpendInput } from "@/server/features/spend/services/SpendService";
+import type * as SpendServiceModule from "@/server/features/spend/services/SpendService";
+
+// Lazily loaded: a static import would pull `@/db` (and the Cloudflare `env`
+// binding it reads at module scope) into the DataForSEO client's eager graph,
+// breaking consumers that only want the client. One shared promise, so a batch
+// of concurrent calls imports it once.
+let spendService: Promise<typeof SpendServiceModule> | undefined;
+const loadSpendService = () =>
+  (spendService ??= import("@/server/features/spend/services/SpendService"));
 
 /**
  * Self-hosted has no credit ledger, but each call still spends real money on
@@ -14,12 +22,12 @@ import type { RecordSpendInput } from "@/server/features/spend/services/SpendSer
  * throws, so awaiting it cannot fail a call the user already paid for.
  */
 export async function executeAndRecordSpend<T>(
-  recordDataforseoSpend: (input: RecordSpendInput) => Promise<void>,
   customer: BillingCustomerContext,
   execute: () => Promise<DataforseoApiResponse<T>>,
-  creditFeature: CreditFeature | undefined,
+  creditFeature: CreditFeature,
   subject: string | null,
 ): Promise<T> {
+  const { recordDataforseoSpend } = await loadSpendService();
   const record = async (
     billing: DataforseoApiCallCost,
     outcome?: "charged_failure",
@@ -45,4 +53,23 @@ export async function executeAndRecordSpend<T>(
     }
     throw error;
   }
+}
+
+/** A self-hosted batch: every call runs and records its own spend. */
+export function executeAndRecordSpendBatch<T>(
+  customer: BillingCustomerContext,
+  executes: Array<() => Promise<DataforseoApiResponse<T>>>,
+  creditFeature: CreditFeature,
+  subjects: Array<string | null>,
+): Promise<PromiseSettledResult<T>[]> {
+  return Promise.allSettled(
+    executes.map((execute, index) =>
+      executeAndRecordSpend(
+        customer,
+        execute,
+        creditFeature,
+        subjects[index] ?? null,
+      ),
+    ),
+  );
 }
