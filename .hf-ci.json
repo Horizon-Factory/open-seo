@@ -1,0 +1,4 @@
+{
+  "localCi": false,
+  "reason": "fork upstream, workflows hérités, gain nul"
+}

@@ -544,8 +544,36 @@
     {
       "idx": 77,
       "version": "6",
-      "when": 1796628165034,
-      "tag": "0077_dataforseo_spend",
+      "when": 1796659215632,
+      "tag": "0077_user_currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1796674454397,
+      "tag": "0078_seo_wrapped_seen",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1796768975052,
+      "tag": "0079_weekly_report",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1796842050047,
+      "tag": "0080_lucky_scarlet_witch",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1797248334181,
+      "tag": "0081_dataforseo_spend",
       "breakpoints": true
     }
   ]

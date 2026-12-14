@@ -1,4 +1,4 @@
-// oxlint-disable max-lines -- fork: the self-hosted spend hooks push upstream's file past the cap; kept inline so upstream merges stay small.
+/* eslint-disable max-lines -- one metered entry per billable DataForSEO call, kept in one place so every charge passes the same seam */
 import type { CreditFeature } from "@/shared/billing-credit-features";
 import { creditsForProviderUsd } from "@/shared/billing";
 import {
@@ -44,6 +44,7 @@ import {
 } from "@/server/lib/dataforseo/google-ads";
 import {
   fetchLocalSerp,
+  postGoogleJobsTask,
   postLocalSerpTasks,
   postSerpTask,
   type SerpTaskQuery,
@@ -238,6 +239,14 @@ export function createDataforseoClient(customer: BillingCustomerContext) {
           "keyword_research",
           inputs.map(extractSpendSubject),
         ),
+      // Posts one Google Jobs search; DataForSEO bills task_post, collection
+      // is free.
+      googleJobsTaskPost: meter(
+        customer,
+        postGoogleJobsTask,
+        dataforseoPricing.serp.googleJobsTaskPost,
+        "keyword_research",
+      ),
       // Posts up to 100 queued rank check tasks; one metered charge covers the
       // whole batch (DataForSEO bills task_post at post time, collection is
       // free).
